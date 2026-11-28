@@ -6,6 +6,7 @@
 
 **A beginner-friendly, bring-your-own-AI tool that turns a short description into a self-contained `index.html` webpage.**
 
+[![Site check](https://github.com/c1t1zen1/page-factory/actions/workflows/site-check.yml/badge.svg)](https://github.com/c1t1zen1/page-factory/actions/workflows/site-check.yml)
 [![Live demo](https://img.shields.io/website?url=https%3A%2F%2Fc1t1zen1.github.io%2Fpage-factory%2F&up_message=online&down_message=offline&label=live%20demo)](https://c1t1zen1.github.io/page-factory/)
 [![License](https://img.shields.io/github/license/c1t1zen1/page-factory?label=license)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/c1t1zen1/page-factory?label=last%20commit)](https://github.com/c1t1zen1/page-factory/commits/main)
@@ -193,3 +194,14 @@ Ideas, documentation improvements, bug reports, and pull requests are welcome. P
 ## License
 
 This project is available under the [MIT License](LICENSE).
+
+## Start your own from this template
+
+This repository is a **template**. Click **Use this template → Create a new repository** at the top of the repo page, or run:
+
+```bash
+gh repo create my-pages --template c1t1zen1/page-factory --public --clone
+```
+
+You get a fresh repo with the same files, without this repo's history. Turn on GitHub Pages and your generated page is live.
+
