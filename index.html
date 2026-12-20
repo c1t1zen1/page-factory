@@ -1718,18 +1718,36 @@ document.addEventListener("keydown", e => {
 
 /* ---------- reference URL pull ---------- */
 $("fetchUrl").addEventListener("click", async () => {
-  const u = $("refUrl").value.trim();
+  let u = $("refUrl").value.trim();
   if(!u) return;
+  if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+  try{ new URL(u); }catch{ notice("<b>That doesn't look like a URL.</b> Enter something like <code>https://example.com/page</code>."); return; }
+  $("refUrl").value = u;
   const btn = $("fetchUrl"); btn.disabled = true; btn.textContent = "…";
   try{
-    const r = await fetch("https://r.jina.ai/" + u);
-    if(!r.ok) throw new Error("HTTP " + r.status);
+    const r = await fetch("https://r.jina.ai/" + u, { headers: { "X-Timeout": "30" } });
+    if(!r.ok){
+      const raw = await r.text().catch(() => "");
+      let detail = "";
+      try{ const j = JSON.parse(raw); detail = j.readableMessage || j.message || ""; }catch{ detail = raw; }
+      detail = detail.split("Call log:")[0].trim().slice(0, 200);
+      const e = new Error(detail || "HTTP " + r.status);
+      e.status = r.status;
+      throw e;
+    }
     const t = await r.text();
     $("refText").value = t.slice(0, 12000);
     $("refText").hidden = false;
     toast("pulled " + $("refText").value.length + " chars");
   }catch(e){
-    notice("<b>Could not read that URL.</b> The reader service (r.jina.ai) may be rate-limited or the site may block it. Paste the page's text into the box below the URL field instead.");
+    const fallback = " Or paste the page's text into the box below the URL field instead.";
+    if(e.status === 429){
+      notice("<b>Rate limited by r.jina.ai.</b> The free reader allows about 20 pulls per minute — wait a bit and try again." + fallback);
+    }else if(e.status){
+      notice("<b>The reader could not load that page</b> (HTTP " + e.status + "). " + escapeHtml(e.message) + " The site may block bots or be too slow to respond." + fallback);
+    }else{
+      notice("<b>Could not reach the reader service</b> (r.jina.ai) — it may be down or your connection dropped." + fallback);
+    }
     $("refText").hidden = false;
   }finally{ btn.disabled = false; btn.textContent = "Pull"; }
 });
